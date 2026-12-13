@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Train Tracker · Phase 1 Live NTES MVP</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🚆</div>
+          <div>
+            <div class="brand-title">
+              Train Tracker
+              <span class="pill pill-brand">Phase 1 · Live NTES</span>
+            </div>
+            <div class="brand-sub">Real-time NTES Running Status &amp; Fastest Arrival Baseline</div>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" role="tablist">
+          <button type="button" class="nav-tab active" data-tab="corridor">
+            Corridor Trains
+          </button>
+          <button type="button" class="nav-tab" data-tab="station">
+            Live Station Board
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-stack">
+      <!-- TAB 1: CORRIDOR LIVE DASHBOARD -->
+      <section id="tab-corridor" class="tab-panel active">
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Corridor Switcher &amp; Journey Search</h1>
+              <p class="section-sub">Select a pilot corridor, boarding station, and drop station to check live NTES trains.</p>
+            </div>
+            <div id="corridor-pills" class="corridor-pills"></div>
+          </div>
+
+          <form id="journey-form" class="journey-grid">
+            <div>
+              <label class="field-label" for="from-select">Boarding Station</label>
+              <select id="from-select" class="control"></select>
+            </div>
+
+            <button
+              id="swap-btn"
+              type="button"
+              class="btn btn-icon"
+              title="Swap Boarding and Drop stations"
+              aria-label="Swap stations"
+            >
+              ⇄
+            </button>
+
+            <div>
+              <label class="field-label" for="to-select">Drop Station</label>
+              <select id="to-select" class="control"></select>
+            </div>
+
+            <div class="journey-actions">
+              <button id="check-trains-btn" type="submit" class="btn btn-primary">
+                Check Live Trains
+              </button>
+              <button id="refresh-trains-btn" type="button" class="btn" title="Bypass 2-minute cache">
+                Refresh
+              </button>
+            </div>
+          </form>
+
+          <div class="filter-bar">
+            <label class="toggle-check">
+              <input id="nearby-toggle" type="checkbox" />
+              <span>Include nearby city-group stations (e.g. SDAH, KOAA)</span>
+            </label>
+            <span id="nearby-meta" class="muted"></span>
+          </div>
+        </div>
+
+        <div id="corridor-error" class="alert hidden"></div>
+
+        <!-- TOP SUMMARY CARD: CURRENT FASTEST - BASELINE -->
+        <div id="fastest-card" class="hidden"></div>
+
+        <!-- LIVE TRAINS TABLE -->
+        <div id="trains-table-wrap"></div>
+      </section>
+
+      <!-- TAB 2: LIVE STATION BOARD -->
+      <section id="tab-station" class="tab-panel">
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Live Station Board (<span class="mono">station_live</span>)</h2>
+              <p class="section-sub">Inspect real-time arrivals and departures at any corridor or Indian Railways station.</p>
+            </div>
+          </div>
+
+          <form id="station-form" class="station-form">
+            <input
+              id="station-code-input"
+              type="text"
+              class="control mono"
+              placeholder="Station code (e.g. ASN, DGR, MAS)"
+              value="ASN"
+              maxlength="8"
+            />
+            <select id="station-hours-select" class="control" style="max-width: 150px">
+              <option value="2">Next 2 hrs</option>
+              <option value="4" selected>Next 4 hrs</option>
+              <option value="8">Next 8 hrs</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Load Station Board</button>
+          </form>
+
+          <div id="station-quick-chips" class="chips-row"></div>
+        </div>
+
+        <div id="station-error" class="alert hidden"></div>
+        <div id="station-board-wrap"></div>
+      </section>
+
+      <!-- PHASE 2 READY PLACEHOLDERS -->
+      <section class="phase2-strip" aria-label="Upcoming Phase 2 capabilities">
+        <div class="phase2-card">
+          <span class="pill pill-muted">7-Day History (Phase 2)</span>
+          <span class="phase2-desc">Azure PostgreSQL historical delay distributions &amp; trend baseline</span>
+        </div>
+        <div class="phase2-card">
+          <span class="pill pill-muted">ML First-to-Drop Probability (Phase 2)</span>
+          <span class="phase2-desc">Scikit-learn overtaking &amp; actual arrival confidence model</span>
+        </div>
+        <div class="phase2-card">
+          <span class="pill pill-muted">AI Journey Assistant (Phase 2)</span>
+          <span class="phase2-desc">Natural-language corridor &amp; connection guidance</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- EXPANDABLE ROUTE & PASS-THROUGH DRAWER -->
+    <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+    <aside id="route-drawer" class="drawer hidden" aria-label="Train Route & Pass-Through Drawer">
+      <div class="drawer-header">
+        <div>
+          <div id="drawer-title" class="drawer-title">Loading train...</div>
+          <div id="drawer-sub" class="muted"></div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button id="drawer-refresh-btn" type="button" class="btn btn-sm">Refresh</button>
+          <button id="drawer-close-btn" type="button" class="btn btn-sm" aria-label="Close drawer">✕</button>
+        </div>
+      </div>
+
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
