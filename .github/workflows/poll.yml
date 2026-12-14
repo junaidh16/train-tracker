@@ -15,6 +15,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Run one-shot NTES poller
+      - name: Test NTES connectivity
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: python scripts/poll_once.py
