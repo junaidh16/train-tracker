@@ -7,10 +7,13 @@ load_dotenv()
 
 
 def get_conn():
-    db_url = os.getenv("DATABASE_URL")
-    if not db_url:
-        raise ValueError("DATABASE_URL is not set in .env or environment variables.")
-    return psycopg2.connect(db_url, cursor_factory=RealDictCursor)
+    return psycopg2.connect(
+        os.environ["DATABASE_URL"],
+        keepalives=1,
+        keepalives_idle=30,
+        keepalives_interval=10,
+        keepalives_count=5,
+    )
 
 
 SCHEMA_SQL = """
