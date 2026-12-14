@@ -10,7 +10,7 @@ from src.db import get_conn
 
 
 def main():
-    api = NTESWrapper()
+    api = TrainNTESClient()
 
     # 1. Read corridor stations (short-lived DB connection)
     with get_conn() as conn:
