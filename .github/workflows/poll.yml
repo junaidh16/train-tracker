@@ -19,9 +19,12 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Test NTES connectivity
-        run: python -c "from ntes import NTESClient; c = NTESClient(); print(c.live_status('12321', '14-Dec-2026'))"
+        env:
+          NTES_RELAY_URL: https://ntes-relay.vercel.app/api/relay
+        run: python -c "import src.api_client; from ntes import NTESClient; c = NTESClient(); print(list(c.live_status('12321', '14-Dec-2026').keys()))"
 
       - name: Run one-shot NTES poller
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python scripts/poll_once.py
+          NTES_RELAY_URL: https://ntes-relay.vercel.app/api/relay
+        run: python -u scripts/poll_once.py
