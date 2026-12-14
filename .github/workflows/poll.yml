@@ -2,8 +2,12 @@ name: Poll NTES Live Train Data
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
+
+concurrency:
+  group: ntes-poller
+  cancel-in-progress: false
 
 jobs:
   poll:
@@ -20,11 +24,11 @@ jobs:
 
       - name: Test NTES connectivity
         env:
-          NTES_RELAY_URL: https://ntes-relay.vercel.app/api/relay
+          NTES_RELAY_URL: ${{ secrets.NTES_RELAY_URL }}
         run: python -c "import src.api_client; from ntes import NTESClient; c = NTESClient(); print(list(c.live_status('12321', '14-Dec-2026').keys()))"
 
       - name: Run one-shot NTES poller
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          NTES_RELAY_URL: https://ntes-relay.vercel.app/api/relay
+          NTES_RELAY_URL: ${{ secrets.NTES_RELAY_URL }}
         run: python -u scripts/poll_once.py
