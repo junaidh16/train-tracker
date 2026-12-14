@@ -1,5 +1,21 @@
 from datetime import date, datetime, timedelta, timezone
 from ntes import NTESClient
+import os
+import requests
+
+_RELAY_URL = os.getenv("NTES_RELAY_URL")
+if _RELAY_URL:
+    _orig_request = requests.Session.request
+
+    def _relayed_request(self, method, url, *args, **kwargs):
+        if "enquiry.indianrail.gov.in" in str(url):
+            headers = dict(kwargs.pop("headers", None) or {})
+            headers["x-target-url"] = str(url)
+            kwargs["headers"] = headers
+            return _orig_request(self, method, _RELAY_URL, *args, **kwargs)
+        return _orig_request(self, method, url, *args, **kwargs)
+
+    requests.Session.request = _relayed_request
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
